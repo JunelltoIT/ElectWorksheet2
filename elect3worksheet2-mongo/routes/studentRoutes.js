@@ -7,6 +7,7 @@ const {
 } = require('../controllers/studentController');
 const validateStudent = require('../middleware/validateStudent');
 const adminMiddleware = require('../middleware/adminMiddleware');
+const { cacheStudents, clearStudentCache } = require('../middleware/studentCache');
 
 router.param('id', (req, res, next, id) => {
     if (!/^[a-fA-F0-9]{24}$/.test(id)) {
@@ -22,15 +23,15 @@ router.param('year', (req, res, next, year) => {
     next();
 });
 
-router.get('/', getStudents);
-router.post('/', validateStudent, createStudent);
+router.get('/', cacheStudents, getStudents);
+router.post('/', validateStudent, clearStudentCache, createStudent);
 
 // Fixed routes (bonus) must come BEFORE /:id
 router.get('/course/:course', getStudentsByCourse);
 router.get('/year/:year', getStudentsByYear);
 
 router.get('/:id', getStudentById);
-router.put('/:id', validateStudent, updateStudent);
-router.delete('/:id', adminMiddleware, deleteStudent);
+router.put('/:id', validateStudent, clearStudentCache, updateStudent);
+router.delete('/:id', adminMiddleware, clearStudentCache, deleteStudent);
 
 module.exports = router;

@@ -26,8 +26,21 @@ const createStudent = async (req, res) => {
 
 const getStudents = async (req, res) => {
     try {
-        const students = await Student.find();
-        return res.status(200).json({ count: students.length, students });
+        const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+        const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 10));
+        const skip = (page - 1) * limit;
+        const [students, totalRecords] = await Promise.all([
+            Student.find().sort({ createdAt: -1 }).skip(skip).limit(limit),
+            Student.countDocuments()
+        ]);
+
+        return res.status(200).json({
+            page,
+            limit,
+            totalRecords,
+            count: students.length,
+            students
+        });
     } catch (error) {
         return handleError(res, error);
     }

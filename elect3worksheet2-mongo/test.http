@@ -3,6 +3,17 @@
 
 @token = PASTE_TOKEN_HERE
 ### ===== WORKSHEET 5: JWT, HELMET, RATE LIMITING =====
+### Health check
+GET {{baseUrl}}/health
+
+### Paginated student list
+GET {{baseUrl}}/students?page=1&limit=10
+Authorization: Bearer {{token}}
+
+### Second page
+GET {{baseUrl}}/students?page=2&limit=10
+Authorization: Bearer {{token}}
+
 ### Test 1: Generate a JWT (copy "token" into @token above)
 POST {{baseUrl}}/auth/demo-token
 

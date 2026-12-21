@@ -14,6 +14,7 @@ const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
 const authMiddleware = require('./middleware/authMiddleware');
 const authRoutes = require('./routes/authRoutes');
+const compression = require('compression');
 const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 100,
@@ -23,6 +24,7 @@ const apiLimiter = rateLimit({
 });
 
 app.use(helmet());
+app.use(compression());
 app.use(express.json());
 
 app.set('view engine', 'ejs');
@@ -184,6 +186,13 @@ app.get('/test-db', (req, res) => {
     const connected = mongoose.connection.readyState === 1;
     res.status(connected ? 200 : 503).json({
         database: mongoose.connection.name || null, connected
+    });
+
+    app.get('/health', (req, res) => {
+        res.status(200).json({
+            status: 'OK',
+            message: 'Student Management API is running.'
+        });
     });
 });
 

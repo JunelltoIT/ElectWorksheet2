@@ -4,6 +4,9 @@ const router = express.Router();
 
 // LABORATORY ONLY: no real login or password check.
 router.post('/demo-token', (req, res) => {
+    if (process.env.NODE_ENV === 'production' && process.env.ENABLE_DEMO_TOKEN !== 'true') {
+        return res.status(404).json({ message: 'Route not available.' });
+    }
     // Optional body { "role": "student" } lets you test the challenge
     // activity with a non-admin token. Default role is admin.
     const requestedRole = req.body && req.body.role;
