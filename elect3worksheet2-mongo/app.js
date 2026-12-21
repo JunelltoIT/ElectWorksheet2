@@ -9,7 +9,9 @@ const checkRole = require('./middleware/role');
 const errorHandler = require('./middleware/errorHandler');
 const connectDB = require('./config/db');
 const Student = require('./models/Student');
+const Book = require('./models/Book');
 const studentRoutes = require('./routes/studentRoutes');
+const bookRoutes = require('./routes/bookRoutes');
 const helmet = require('helmet');
 const { rateLimit } = require('express-rate-limit');
 const authMiddleware = require('./middleware/authMiddleware');
@@ -22,18 +24,7 @@ const apiLimiter = rateLimit({
     legacyHeaders: false,
     message: { message: 'Too many requests. Please try again later.' }
 });
-
-app.use(helmet());
-app.use(compression());
-app.use(express.json());
-
-app.set('view engine', 'ejs');
-app.set('views', path.join(__dirname, 'views'));
-
-app.use(logRequests);
-
-const port = Number(process.env.PORT) || 3443;
-let books = [
+const starterBooks = [
     {
         id: 4,
         title: 'Advanced Node.js Development',
@@ -59,7 +50,7 @@ let books = [
         available: false
     }
 ];
-let authors = [
+const authors = [
     {
         id: 1,
         name: 'Elect3Worksheet2',
@@ -83,24 +74,45 @@ let authors = [
     }
 ];
 
+app.use(helmet());
+app.use(compression());
+app.use(express.json());
+
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+app.use(logRequests);
+
+const port = Number(process.env.PORT) || 3443;
+
 app.get('/test-error', (req, res, next) => {
     next(new Error('Test Error'));
 });
 
-app.get('/', (req, res) => {
-    res.render('layout', {
-        title: 'Library Dashboard',
-        contentTemplate: 'index',
-        contentData: { books, authors }
-    });
+app.get('/', async (req, res, next) => {
+    try {
+        const books = await Book.find().sort({ id: 1 }).lean();
+        res.render('layout', {
+            title: 'Library Dashboard',
+            contentTemplate: 'index',
+            contentData: { books, authors }
+        });
+    } catch (error) {
+        next(error);
+    }
 });
 
-app.get('/dashboard', (req, res) => {
-    res.render('layout', {
-        title: 'Library Dashboard',
-        contentTemplate: 'dashboard',
-        contentData: { books, authors }
-    });
+app.get('/dashboard', async (req, res, next) => {
+    try {
+        const books = await Book.find().sort({ id: 1 }).lean();
+        res.render('layout', {
+            title: 'Library Dashboard',
+            contentTemplate: 'dashboard',
+            contentData: { books, authors }
+        });
+    } catch (error) {
+        next(error);
+    }
 });
 
 app.get('/about', (req, res) => {
@@ -124,62 +136,6 @@ app.get('/authors/:id', authenticateUser, checkRole, (req, res) => {
 
 app.get('/contact', (req, res) => {
     res.send('elect3worksheet2@example.com');
-});
-
-app.get('/books', (req, res) => {
-    res.json(books);
-});
-
-app.get('/books/:id', (req, res) => {
-    const bookId = parseInt(req.params.id);
-    const book = books.find(book => book.id === bookId);
-    if (book) {
-        res.json(book);
-    } else {
-        res.status(404).json({ message: 'Book not found' });
-    }
-});
-
-app.post('/books', (req, res) => {
-    books.push(req.body);
-    res.status(201).json({ message: 'Book added successfully' });
-});
-
-app.put('/books', (req, res) => {
-    const bookId = Number(req.body?.id);
-    if (!bookId) {
-        return res.status(400).json({ message: 'Book id is required' });
-    }
-
-    const bookIndex = books.findIndex(book => book.id === bookId);
-    if (bookIndex !== -1) {
-        books[bookIndex] = { ...books[bookIndex], ...req.body };
-        return res.json(books[bookIndex]);
-    }
-
-    return res.status(404).json({ message: 'Book not found' });
-});
-
-app.put('/books/:id', (req, res) => {
-    const bookId = parseInt(req.params.id);
-    const bookIndex = books.findIndex(book => book.id === bookId);
-    if (bookIndex !== -1) {
-        books[bookIndex] = { ...books[bookIndex], ...req.body };
-        res.json(books[bookIndex]);
-    } else {
-        res.status(404).json({ message: 'Book not found' });
-    }
-});
-
-app.delete('/books/:id', (req, res) => {
-    const bookId = parseInt(req.params.id);
-    const bookIndex = books.findIndex(book => book.id === bookId);
-    if (bookIndex !== -1) {
-        books.splice(bookIndex, 1);
-        res.json({ message: 'Book deleted successfully' });
-    } else {
-        res.status(404).json({ message: 'Book not found' });
-    }
 });
 
 app.get('/test-db', (req, res) => {
@@ -212,6 +168,7 @@ app.get('/students/view', async (req, res, next) => {
 });
 
 app.use('/auth', authRoutes);
+app.use('/books', apiLimiter, bookRoutes);
 app.use('/students', apiLimiter, authMiddleware, studentRoutes);
 
 app.use((req, res) => {
@@ -227,6 +184,10 @@ const startServer = async () => {
         }
         await connectDB();
         await Student.init(); // wait for the unique indexes
+        await Book.init();
+        if (await Book.countDocuments() === 0) {
+            await Book.insertMany(starterBooks);
+        }
         app.listen(port, () => {
             console.log(`Server running at http://localhost:${port}`);
         });

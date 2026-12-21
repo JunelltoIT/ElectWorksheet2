@@ -1,8 +1,8 @@
 @baseUrl = http://localhost:3443
 # Use the MongoDB document _id from the create response, not the studentId field.
-@mongoId = REPLACE_WITH_REAL_MONGODB_ID_AFTER_CREATE
+@mongoId = 6b2907d6e7c08416945afa62
 
-@token = PASTE_TOKEN_HERE
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwibmFtZSI6IkRlbW8gU3R1ZGVudCBBZG1pbmlzdHJhdG9yIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk3ODUwODgwLCJleHAiOjE3OTc4NTQ0ODB9.VDLHYBAXA1ABGkihuS0T4Od3-zkYaOxtiXQuLSoWP_k
 ### ===== WORKSHEET 5: JWT, HELMET, RATE LIMITING =====
 ### Health check
 GET {{baseUrl}}/health
@@ -225,6 +225,32 @@ Content-Type: application/json
 
 ### 4. Existing DELETE operation
 DELETE {{baseUrl}}/books/100
+
+### Invalid book (expect 400)
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "id": 101,
+  "title": "",
+  "author": "Elect3Worksheet2",
+  "category": "Technology",
+  "publicationYear": 2026,
+  "available": true
+}
+
+### Duplicate book ID (expect 409; use an existing id)
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "id": 4,
+  "title": "Duplicate Example",
+  "author": "Elect3Worksheet2",
+  "category": "Technology",
+  "publicationYear": 2026,
+  "available": true
+}
 
 ### Get all authors
 GET {{baseUrl}}/authors

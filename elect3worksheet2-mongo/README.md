@@ -54,8 +54,14 @@ For development, run `npm run dev`. Run the automated middleware checks with `np
 - `GET /students/:id`
 - `PUT /students/:id`
 - `DELETE /students/:id`
+- `GET /books`
+- `POST /books`
+- `GET /books/:id`
+- `PUT /books/:id`
+- `DELETE /books/:id`
 
 `/students` routes require a Bearer JWT. Student writes require valid Joi input. Delete operations require an admin role.
+Books are stored in MongoDB and use positive numeric IDs. The original three example books are inserted on first startup only when the collection is empty. Book writes validate their fields and return `409` for duplicate IDs; books are rate-limited but do not require a JWT.
 
 ## Caching and Compression
 
