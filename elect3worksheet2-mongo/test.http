@@ -1,5 +1,6 @@
 @baseUrl = http://localhost:3443
-@studentId = REPLACE_WITH_REAL_ID_AFTER_CREATE
+# Use the MongoDB document _id from the create response, not the studentId field.
+@mongoId = REPLACE_WITH_REAL_MONGODB_ID_AFTER_CREATE
 
 @token = PASTE_TOKEN_HERE
 ### ===== WORKSHEET 5: JWT, HELMET, RATE LIMITING =====
@@ -58,11 +59,11 @@ GET {{baseUrl}}/students
 Authorization: Bearer {{token}}
 
 ### 3 Read one student
-GET {{baseUrl}}/students/{{studentId}}
+GET {{baseUrl}}/students/{{mongoId}}
 Authorization: Bearer {{token}}
 
 ### 4 Update the student
-PUT {{baseUrl}}/students/{{studentId}}
+PUT {{baseUrl}}/students/{{mongoId}}
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
@@ -175,15 +176,15 @@ GET {{baseUrl}}/students/year/2
 Authorization: Bearer {{token}}
 
 ### 12 Delete the created record (expect 200)
-DELETE {{baseUrl}}/students/{{studentId}}
+DELETE {{baseUrl}}/students/{{mongoId}}
 Authorization: Bearer {{token}}
 
 ### 13 Read after delete (expect 404)
-GET {{baseUrl}}/students/{{studentId}}
+GET {{baseUrl}}/students/{{mongoId}}
 Authorization: Bearer {{token}}
 
 ### 14 Delete again (expect 404)
-DELETE {{baseUrl}}/students/{{studentId}}
+DELETE {{baseUrl}}/students/{{mongoId}}
 Authorization: Bearer {{token}}
 
 ### ===== PREVIOUS WORKSHEETS =====

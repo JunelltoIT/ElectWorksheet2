@@ -214,10 +214,17 @@ app.get('/students/view', async (req, res, next) => {
 app.use('/auth', authRoutes);
 app.use('/students', apiLimiter, authMiddleware, studentRoutes);
 
+app.use((req, res) => {
+    res.status(404).json({ message: 'Not found' });
+});
+
 app.use(errorHandler);
 
 const startServer = async () => {
     try {
+        if (!process.env.JWT_SECRET) {
+            throw new Error('JWT_SECRET is missing. Set it in .env.');
+        }
         await connectDB();
         await Student.init(); // wait for the unique indexes
         app.listen(port, () => {
@@ -229,4 +236,8 @@ const startServer = async () => {
     }
 };
 
-startServer();
+if (require.main === module) {
+    startServer();
+}
+
+module.exports = { app, startServer };
