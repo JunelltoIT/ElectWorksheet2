@@ -1,0 +1,326 @@
+@baseUrl = http://localhost:3443
+@studentId = REPLACE_WITH_REAL_ID_AFTER_CREATE
+
+@token = PASTE_TOKEN_HERE
+### ===== WORKSHEET 5: JWT, HELMET, RATE LIMITING =====
+### Test 1: Generate a JWT (copy "token" into @token above)
+POST {{baseUrl}}/auth/demo-token
+
+### Test 1b: Generate a NON-admin token (challenge activity)
+POST {{baseUrl}}/auth/demo-token
+Content-Type: application/json
+
+{
+  "role": "student"
+}
+
+### Test 2: No token (expect 401 "Access denied. No token provided.")
+GET {{baseUrl}}/students
+
+### Test 3: Invalid token (expect 401 "Invalid or expired token.")
+GET {{baseUrl}}/students
+Authorization: Bearer this-is-an-invalid-token
+
+### Test 4: Valid token (expect 200)
+GET {{baseUrl}}/students
+Authorization: Bearer {{token}}
+
+GET {{baseUrl}}/test-db
+
+### 1 Create a student
+POST {{baseUrl}}/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "studentId": "2026-00001",
+  "name": "Juan Dela Cruz",
+  "email": "juan@example.com",
+  "course": "BSIT",
+  "section": "BSIT-3A",
+  "contactNumber": "09123456789",
+  "year": 1
+}
+
+### 2 Read all students
+GET {{baseUrl}}/students
+Authorization: Bearer {{token}}
+
+### 3 Read one student
+GET {{baseUrl}}/students/{{studentId}}
+Authorization: Bearer {{token}}
+
+### 4 Update the student
+PUT {{baseUrl}}/students/{{studentId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "studentId": "2026-00001",
+  "name": "Juan Dela Cruz Updated",
+  "email": "juan.updated@example.com",
+  "course": "BSIT",
+  "section": "BSIT-3B",
+  "contactNumber": "09123456789",
+  "year": 2
+}
+
+### 5 Duplicate email (expect 409) - run BEFORE delete
+POST {{baseUrl}}/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "studentId": "2026-00002",
+  "name": "Maria Santos",
+  "email": "juan.updated@example.com",
+  "course": "BSIT",
+  "section": "BSIT-3A",
+  "contactNumber": "09123456780",
+  "year": 1
+}
+
+### 6 Duplicate studentId (expect 409)
+POST {{baseUrl}}/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "studentId": "2026-00001",
+  "name": "Maria Santos",
+  "email": "maria@example.com",
+  "course": "BSIT",
+  "section": "BSIT-3A",
+  "contactNumber": "09123456780",
+  "year": 1
+}
+
+### 7 Invalid body (expect 400)
+POST {{baseUrl}}/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "",
+  "email": "not-an-email",
+  "course": "",
+  "year": 10
+}
+
+### 8 Missing studentId (expect 400)
+POST {{baseUrl}}/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "No Id",
+  "email": "noid@example.com",
+  "course": "BSIT",
+  "section": "BSIT-3A",
+  "contactNumber": "09123456789",
+  "year": 1
+}
+
+### 9 Invalid contact number (expect 400)
+POST {{baseUrl}}/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "studentId": "2026-00003",
+  "name": "Bad Contact",
+  "email": "badcontact@example.com",
+  "course": "BSIT",
+  "section": "BSIT-3A",
+  "contactNumber": "12345",
+  "year": 1
+}
+
+### 10 Invalid year (expect 400)
+POST {{baseUrl}}/students
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "studentId": "2026-00004",
+  "name": "Bad Year",
+  "email": "badyear@example.com",
+  "course": "BSIT",
+  "section": "BSIT-3A",
+  "contactNumber": "09123456789",
+  "year": 7
+}
+
+### 11 Invalid ID format (expect 400)
+GET {{baseUrl}}/students/not-a-valid-id
+Authorization: Bearer {{token}}
+
+### Bonus A: by course
+GET {{baseUrl}}/students/course/BSIT
+Authorization: Bearer {{token}}
+
+### Bonus B: by year
+GET {{baseUrl}}/students/year/2
+Authorization: Bearer {{token}}
+
+### 12 Delete the created record (expect 200)
+DELETE {{baseUrl}}/students/{{studentId}}
+Authorization: Bearer {{token}}
+
+### 13 Read after delete (expect 404)
+GET {{baseUrl}}/students/{{studentId}}
+Authorization: Bearer {{token}}
+
+### 14 Delete again (expect 404)
+DELETE {{baseUrl}}/students/{{studentId}}
+Authorization: Bearer {{token}}
+
+### ===== PREVIOUS WORKSHEETS =====
+### Get home page
+GET {{baseUrl}}/
+
+### Get about page
+GET {{baseUrl}}/about
+
+### Get contact page
+GET {{baseUrl}}/contact
+
+### EXISTING HTTP METHODS
+### 1. Existing GET operation
+GET {{baseUrl}}/books
+
+### 2. Existing POST operation
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "id": 100,
+  "title": "HTTP Methods Demonstration",
+  "author": "Elect3Worksheet2",
+  "category": "Technology",
+  "publicationYear": 2026,
+  "available": true
+}
+
+### 3. Existing PUT operation
+PUT {{baseUrl}}/books/100
+Content-Type: application/json
+
+{
+  "title": "Updated HTTP Methods Demonstration",
+  "available": false
+}
+
+### 4. Existing DELETE operation
+DELETE {{baseUrl}}/books/100
+
+### Get all authors
+GET {{baseUrl}}/authors
+Authorization: Bearer elect3worksheet2-token
+x-user-role: Faculty
+
+### Protected authors without authorization
+GET {{baseUrl}}/authors
+
+### Protected authors with the wrong role
+GET {{baseUrl}}/authors
+Authorization: Bearer elect3worksheet2-token
+x-user-role: Student
+
+### Get author by id
+GET {{baseUrl}}/authors/1
+Authorization: Bearer elect3worksheet2-token
+x-user-role: Faculty
+
+### Get all books
+GET {{baseUrl}}/books
+
+### Get book by id
+GET {{baseUrl}}/books/4
+
+### Add Elect3Worksheet2 book 1
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "Introduction to Web Development",
+  "author": "Elect3Worksheet2",
+  "category": "Technology",
+  "publicationYear": 2026,
+  "available": true
+}
+
+### Update book 1
+PUT {{baseUrl}}/books/1
+Content-Type: application/json
+
+{
+  "title": "Express.js Middleware",
+  "author": "Elect3Worksheet2",
+  "category": "Technology",
+  "publicationYear": 2026,
+  "available": true
+}
+
+### Add Elect3Worksheet2 book 2
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "id": 2,
+  "title": "Learning HTTP Methods",
+  "author": "Elect3Worksheet2",
+  "category": "Coding",
+  "publicationYear": 2026,
+  "available": true
+}
+
+### Update book 2
+PUT {{baseUrl}}/books/2
+Content-Type: application/json
+
+{
+  "title": "Practical REST APIs",
+  "author": "Elect3Worksheet2",
+  "category": "Coding",
+  "publicationYear": 2026,
+  "available": true
+}
+
+### Add Elect3Worksheet2 book 3
+POST {{baseUrl}}/books
+Content-Type: application/json
+
+{
+  "id": 3,
+  "title": "Complete Library Guide",
+  "author": "Wilmar flores",
+  "category": "Reference",
+  "publicationYear": 2026,
+  "available": true
+}
+
+### Update book 3
+PUT {{baseUrl}}/books/3
+Content-Type: application/json
+
+{
+  "title": "Complete Express Guide",
+  "author": "Wilmar flores",
+  "category": "Reference",
+  "publicationYear": 2026,
+  "available": true
+}
+
+### Delete book 1
+DELETE {{baseUrl}}/books/1
+
+### Delete book 2
+DELETE {{baseUrl}}/books/2
+
+### Delete book 3
+DELETE {{baseUrl}}/books/3
+
+### Test error handling
+GET {{baseUrl}}/test-error

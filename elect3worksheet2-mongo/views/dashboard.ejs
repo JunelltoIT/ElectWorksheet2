@@ -1,0 +1,36 @@
+<h1>Library Dashboard</h1>
+<p>Browse the current books and authors in the server-side collection.</p>
+
+<section class="card">
+    <h2>Books (<%= books.length %>)</h2>
+    <% if (books.length > 0) { %>
+        <ul>
+            <% books.forEach((book) => { %>
+                <li>
+                    <strong><%= book.title %></strong> by <%= book.author %>
+                    — <%= book.category %> (<%= book.publicationYear %>)
+                    <% if (book.available) { %>
+                        <span class="badge">Available</span>
+                    <% } else { %>
+                        <span class="badge unavailable">Checked out</span>
+                    <% } %>
+                </li>
+            <% }); %>
+        </ul>
+    <% } else { %>
+        <p>No books are currently listed.</p>
+    <% } %>
+</section>
+
+<section class="card">
+    <h2>Authors (<%= authors.length %>)</h2>
+    <% if (authors.length > 0) { %>
+        <ul>
+            <% authors.forEach((author) => { %>
+                <li><strong><%= author.name %></strong> — <%= author.genre %></li>
+            <% }); %>
+        </ul>
+    <% } else { %>
+        <p>No authors are currently listed.</p>
+    <% } %>
+</section>

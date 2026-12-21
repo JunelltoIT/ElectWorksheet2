@@ -1,0 +1,15 @@
+<section class="card">
+    <h1>Welcome to the Library</h1>
+    <p>This page is rendered on the server with EJS and live in-memory data from Express.</p>
+    <p><a href="/dashboard">Open the library dashboard</a></p>
+</section>
+<div class="grid">
+    <section class="card">
+        <h2>Collection</h2>
+        <p><strong><%= books.length %></strong> books are currently listed.</p>
+    </section>
+    <section class="card">
+        <h2>Contributors</h2>
+        <p><strong><%= authors.length %></strong> authors are currently listed.</p>
+    </section>
+</div>
