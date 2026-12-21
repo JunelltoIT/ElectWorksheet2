@@ -187,17 +187,18 @@ app.get('/test-db', (req, res) => {
     res.status(connected ? 200 : 503).json({
         database: mongoose.connection.name || null, connected
     });
+});
 
-    app.get('/health', (req, res) => {
-        res.status(200).json({
-            status: 'OK',
-            message: 'Student Management API is running.'
-        });
-    });
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'OK', message: 'Student Management API is running.' });
 });
 
 // /students/view MUST be above the /students router mount
 app.get('/students/view', async (req, res, next) => {
+    // Student records are only shown on a local computer, not on the deployed site
+    if (process.env.NODE_ENV === 'production') {
+        return res.status(404).json({ message: 'Not found' });
+    }
     try {
         const students = await Student.find().lean();
         res.render('layout', {
