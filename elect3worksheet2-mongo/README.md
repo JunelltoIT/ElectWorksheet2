@@ -69,30 +69,32 @@ Compression middleware negotiates gzip or deflate where supported and reduces el
 
 | Test Case | Expected | Actual |
 | --- | --- | --- |
-| Server startup | Server starts without errors |  |
-| MongoDB connection | Database connection succeeds |  |
-| Health check | `/health` returns HTTP 200 |  |
-| Create student | Valid record is saved |  |
-| Retrieve students | Records are returned |  |
-| Retrieve one student | Selected record is returned |  |
-| Update student | Selected record is updated |  |
-| Delete student | Selected record is deleted |  |
-| Invalid student data | HTTP 400 validation response |  |
-| Missing JWT | HTTP 401 response |  |
-| Invalid JWT | HTTP 401 response |  |
-| Valid JWT | Authorized request succeeds |  |
-| Rate limiting | Excessive requests are limited |  |
-| Caching | Repeated reads use cached data |  |
-| Cache invalidation | Write operations refresh list data |  |
-| Compression | Eligible responses include compression headers |  |
+| Server startup | Server starts without errors | PASS - started on port 3444 |
+| MongoDB connection | Database connection succeeds | PASS - `/test-db` returned `connected: true` |
+| Health check | `/health` returns HTTP 200 | PASS - HTTP 200 |
+| Create student | Valid record is saved | PASS - HTTP 201; temporary test record was deleted |
+| Retrieve students | Records are returned | PASS - HTTP 200; temporary record appeared in the list |
+| Retrieve one student | Selected record is returned | PASS - HTTP 200 |
+| Update student | Selected record is updated | PASS - HTTP 200; updated values were returned |
+| Delete student | Selected record is deleted | PASS - HTTP 200; subsequent read returned 404 |
+| Invalid student data | HTTP 400 validation response | PASS - HTTP 400 |
+| Missing JWT | HTTP 401 response | PASS - HTTP 401 |
+| Invalid JWT | HTTP 401 response | PASS - HTTP 401 |
+| Valid JWT | Authorized request succeeds | PASS - HTTP 200 |
+| Rate limiting | Excessive requests are limited | PASS - HTTP 429 on request 101 in a fresh test process |
+| Caching | Repeated reads use cached data | PASS - repeat reads were served from cache |
+| Cache invalidation | Write operations refresh list data | PASS - count changed 0 → 1 → 0 across create/delete; update returned fresh values |
+| Compression | Eligible responses include compression headers | PASS - `/dashboard` returned `Content-Encoding: gzip` |
 
 ## Performance Observation Table
 
 | Test | Attempt 1 | Attempt 2 | Attempt 3 |
 | --- | --- | --- | --- |
-| GET /students before caching | ___ ms | ___ ms | ___ ms |
-| GET /students repeated/cached | ___ ms | ___ ms | ___ ms |
-| GET /students after cache invalidation | ___ ms | ___ ms | ___ ms |
+| GET /students before caching | 454.01 ms | 92.57 ms | 118.83 ms |
+| GET /students repeated/cached | 5.61 ms | 6.53 ms | 6.21 ms |
+| GET /students after cache invalidation | 60.73 ms | 44.44 ms | 82.07 ms |
+
+Measurements are single-request timings from one local run against the connected Atlas database; results vary with network and database load. The three attempts used separate page-size cache keys (1, 2, and 3).
 
 ## Deployment
 
@@ -111,7 +113,7 @@ The server validates `MONGO_URI` before attempting a connection and reports a cl
 
 ## Current Local Verification
 
-The ten automated tests cover the health endpoint and Helmet, Joi and Mongoose validation, JWT authorization, admin-role checks, disabling demo-token issuance in production, cache reuse/invalidation, and safe rejection of a placeholder MongoDB URI. Local smoke checks have also confirmed the Atlas connection, protected student-list pagination, and API validation responses. The full create/update/delete flow was not run against real student data.
+The ten automated tests cover the health endpoint and Helmet, Joi and Mongoose validation, JWT authorization, admin-role checks, disabling demo-token issuance in production, cache reuse/invalidation, and safe rejection of a placeholder MongoDB URI. An end-to-end check also confirmed Atlas connectivity, student CRUD, role authorization, pagination, cache invalidation, gzip compression, rate limiting, and validation responses. A synthetic test student was created and deleted; the record count returned to zero. No real student data was used.
 
 ## Reflection
 
