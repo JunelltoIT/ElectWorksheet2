@@ -2,7 +2,8 @@
 # Use the MongoDB document _id from the create response, not the studentId field.
 @mongoId = 6b2907d6e7c08416945afa62
 
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwibmFtZSI6IkRlbW8gU3R1ZGVudCBBZG1pbmlzdHJhdG9yIiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzk3ODUwODgwLCJleHAiOjE3OTc4NTQ0ODB9.VDLHYBAXA1ABGkihuS0T4Od3-zkYaOxtiXQuLSoWP_k
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwibmFtZSI6IkRlbW8gU3R1ZGVudCIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzk3OTk5MTk5LCJleHAiOjE3OTgwMDI3OTl9._OVFYXOWP5tvZ9C5ncWFmYw30d5e5S5oKCTztvk_rGY
+
 ### ===== WORKSHEET 5: JWT, HELMET, RATE LIMITING =====
 ### Health check
 GET {{baseUrl}}/health
@@ -15,10 +16,10 @@ Authorization: Bearer {{token}}
 GET {{baseUrl}}/students?page=2&limit=10
 Authorization: Bearer {{token}}
 
-### Test 1: Generate a JWT (copy "token" into @token above)
+### Test 1: Generate an ADMIN token (copy "token" into @token above, then Ctrl+S)
 POST {{baseUrl}}/auth/demo-token
 
-### Test 1b: Generate a NON-admin token (challenge activity)
+### Test 1b: NON-admin token. Use it ONLY to show 403 on Delete, then paste the admin token back
 POST {{baseUrl}}/auth/demo-token
 Content-Type: application/json
 
@@ -37,6 +38,7 @@ Authorization: Bearer this-is-an-invalid-token
 GET {{baseUrl}}/students
 Authorization: Bearer {{token}}
 
+### Test database connection
 GET {{baseUrl}}/test-db
 
 ### 1 Create a student
@@ -46,10 +48,10 @@ Content-Type: application/json
 
 {
   "studentId": "2026-00001",
-  "name": "Juan Dela Cruz",
+  "name": "Junell Dela Cruz",
   "email": "juan@example.com",
   "course": "BSIT",
-  "section": "BSIT-3A",
+  "section": "BSIT-4-2",
   "contactNumber": "09123456789",
   "year": 1
 }
@@ -69,10 +71,10 @@ Content-Type: application/json
 
 {
   "studentId": "2026-00001",
-  "name": "Juan Dela Cruz Updated",
+  "name": "Junell Dela Cruz Updated",
   "email": "juan.updated@example.com",
   "course": "BSIT",
-  "section": "BSIT-3B",
+  "section": "BSIT-4-2",
   "contactNumber": "09123456789",
   "year": 2
 }
@@ -87,7 +89,7 @@ Content-Type: application/json
   "name": "Maria Santos",
   "email": "juan.updated@example.com",
   "course": "BSIT",
-  "section": "BSIT-3A",
+  "section": "BSIT-4-2",
   "contactNumber": "09123456780",
   "year": 1
 }
@@ -102,7 +104,7 @@ Content-Type: application/json
   "name": "Maria Santos",
   "email": "maria@example.com",
   "course": "BSIT",
-  "section": "BSIT-3A",
+  "section": "BSIT-4-2",
   "contactNumber": "09123456780",
   "year": 1
 }
@@ -128,7 +130,7 @@ Content-Type: application/json
   "name": "No Id",
   "email": "noid@example.com",
   "course": "BSIT",
-  "section": "BSIT-3A",
+  "section": "BSIT-4-2",
   "contactNumber": "09123456789",
   "year": 1
 }
@@ -143,7 +145,7 @@ Content-Type: application/json
   "name": "Bad Contact",
   "email": "badcontact@example.com",
   "course": "BSIT",
-  "section": "BSIT-3A",
+  "section": "BSIT-4-2",
   "contactNumber": "12345",
   "year": 1
 }
@@ -158,7 +160,7 @@ Content-Type: application/json
   "name": "Bad Year",
   "email": "badyear@example.com",
   "course": "BSIT",
-  "section": "BSIT-3A",
+  "section": "BSIT-4-2",
   "contactNumber": "09123456789",
   "year": 7
 }
